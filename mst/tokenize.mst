@@ -1,6 +1,6 @@
 misty module tokenize() {
 
-# 2026-10-21
+# 2026-12-06
 
 # This module returns a function that takes a text and converts it into an
 # array of tokens. The argument is a source text. The return value is an array
@@ -550,8 +550,20 @@ misty module tokenize() {
     }
 
     def next_token(tokens | []) {
-        if null?(peek())
+        var dollar: null
+        if peek() = null
             return tokens
+        else if peek() = "$"
+            assign dollar: {
+                kind: "operator"
+                text: "$"
+                at
+                from_column: column_nr
+                from_row: row_nr
+                to_column: column_nr + 1
+                to_row: row_nr + 1
+            }
+            call advance()
         fi
         assign token: {
             at
@@ -567,6 +579,16 @@ misty module tokenize() {
         fi
         assign token.to_column: column_nr
         assign token.to_row: row_nr
+        if dollar <> null
+            if token.kind = "operator"
+                assign token.text: "$" + token.text
+                assign token.at: dollar.at
+                assign token.from_column: dollar.from_column
+                assign token.from_row: dollar.from_row
+            else
+                assign tokens[]: dollar
+            fi
+        fi
         assign tokens[]: token
         jump next_token(tokens)
     }

@@ -1,5 +1,5 @@
 // tokenize.js  # Misty tokenizer
-// 2026-08-21
+// 2026-12-06
 
 // Tokenize takes a text and converts it into an array of tokens.
 // The input is a source text. The output is an array of token records.
@@ -539,8 +539,21 @@ tokenators = {
 };
 
 function next_token(tokens = []) {
+    let dollar;
     if (peek() === undefined) {
         return tokens;
+    }
+    if (peek() === "$") {
+        dollar = {
+            kind: "operator",
+            text: "$",
+            at,
+            from_column: column_nr,
+            from_row: row_nr,
+            to_column: column_nr + 1,
+            to_row: row_nr + 1
+        };
+        advance();
     }
     token = {
         at,
@@ -556,6 +569,16 @@ function next_token(tokens = []) {
     }
     token.to_column = column_nr;
     token.to_row = row_nr;
+    if (dollar) {
+        if (token.kind === "operator") {
+            token.text = "$" + token.text;
+            token.at = dollar.at;
+            token.from_column = dollar.from_column;
+            token.from_row = dollar.from_row;
+        } else {
+            tokens.push(dollar);
+        }
+    }
     tokens.push(token);
     return next_token(tokens);
 }
