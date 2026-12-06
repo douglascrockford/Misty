@@ -235,7 +235,7 @@ misty module tokenize() {
         fi
         call repeatable("-")
         call repeatable("=")
-        return seal()
+        jump seal()
     }
 
     def slash() {
@@ -245,27 +245,27 @@ misty module tokenize() {
             call repeatable("/")
             call repeatable("=")
         fi
-        return seal()
+        jump seal()
     }
 
     def equal() {
         call repeatable("=")
         call repeatable(">")
-        return seal()
+        jump seal()
     }
 
     def left_bracket() {
         if peek() = "]"
             call advance()
         fi
-        return seal()
+        jump seal()
     }
 
     def reverse_solidus() {
         if peek() = "/"
             call advance()
         fi
-        return seal()
+        jump seal()
     }
 
     def less() {
@@ -275,7 +275,21 @@ misty module tokenize() {
             call repeatable("<")
             call repeatable("=")
         fi
-        return seal()
+        jump seal()
+    }
+
+    def dollar() {
+        const peekage: peek()
+        if peekage = "*" \/ peekage = "/"
+            call advance()
+        else if peekage = "<"
+            call repeatable("<")
+            call repeatable("=")
+        else if peekage = ">"
+            call repeatable(">")
+            call repeatable("=")
+        }
+        jump seal()
     }
 
     def letter() {
@@ -287,13 +301,13 @@ misty module tokenize() {
         def middle() {
             if alphameric(peek())
                 call advance()
-                return middle()
+                jump middle()
             fi
             if peek() = "_"
                 if alphameric(peek(1))
                     call advance()
                     call advance()
-                    return middle()
+                    jump middle()
                 fi
             fi
         }
@@ -485,6 +499,7 @@ misty module tokenize() {
         "!": cish
         "^": cish
         "%": cish
+        "$": dollar
         "0": digit
         "1": digit
         "2": digit
@@ -550,20 +565,8 @@ misty module tokenize() {
     }
 
     def next_token(tokens | []) {
-        var dollar: null
         if peek() = null
             return tokens
-        else if peek() = "$"
-            assign dollar: {
-                kind: "operator"
-                text: "$"
-                at
-                from_column: column_nr
-                from_row: row_nr
-                to_column: column_nr + 1
-                to_row: row_nr + 1
-            }
-            call advance()
         fi
         assign token: {
             at
@@ -579,16 +582,6 @@ misty module tokenize() {
         fi
         assign token.to_column: column_nr
         assign token.to_row: row_nr
-        if dollar <> null
-            if token.kind = "operator"
-                assign token.text: "$" + token.text
-                assign token.at: dollar.at
-                assign token.from_column: dollar.from_column
-                assign token.from_row: dollar.from_row
-            else
-                assign tokens[]: dollar
-            fi
-        fi
         assign tokens[]: token
         jump next_token(tokens)
     }

@@ -271,6 +271,20 @@ function less() {
     return seal();
 }
 
+function dollar() {
+    const peekage = peek();
+    if (peekage === "*" || peekage === "/") {
+        advance();
+    } else if (peekage === "<") {
+        repeatable("<");
+        repeatable("=");
+    } else if (peekage === ">") {
+        repeatable(">");
+        repeatable("=");
+    }
+    return seal();
+}
+
 function alphameric(character) {
     const tokenator = tokenators[character];
     return tokenator === letter || tokenator === digit;
@@ -474,6 +488,7 @@ tokenators = {
     "!": cish,
     "^": cish,
     "%": cish,
+    "$": dollar,
     "0": digit,
     "1": digit,
     "2": digit,
@@ -539,21 +554,8 @@ tokenators = {
 };
 
 function next_token(tokens = []) {
-    let dollar;
     if (peek() === undefined) {
         return tokens;
-    }
-    if (peek() === "$") {
-        dollar = {
-            kind: "operator",
-            text: "$",
-            at,
-            from_column: column_nr,
-            from_row: row_nr,
-            to_column: column_nr + 1,
-            to_row: row_nr + 1
-        };
-        advance();
     }
     token = {
         at,
@@ -569,16 +571,6 @@ function next_token(tokens = []) {
     }
     token.to_column = column_nr;
     token.to_row = row_nr;
-    if (dollar) {
-        if (token.kind === "operator") {
-            token.text = "$" + token.text;
-            token.at = dollar.at;
-            token.from_column = dollar.from_column;
-            token.from_row = dollar.from_row;
-        } else {
-            tokens.push(dollar);
-        }
-    }
     tokens.push(token);
     return next_token(tokens);
 }
