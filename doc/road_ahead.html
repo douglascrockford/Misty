@@ -20,8 +20,8 @@ label {
 <p>These are steps that have been identified. Certainly, some important steps are missing.</p>
 <h2>Phase 0</h2>
 <p><input id="documentation" type="checkbox" checked />
-    <label for="documentation">Documentation</label> The language has been fully specified. Some clarifications are needed.
-</p>
+    <label for="documentation">Documentation</label>
+ The language has been fully specified.</p>
 <p><input id="nota" type="checkbox" checked />
     <label for="nota">Nota</label>
     Network Object Transfer Arrangement.
@@ -37,15 +37,28 @@ This list of remaining work.</p>
 <p><input id="tokenize.js" type="checkbox" checked />
     <label for="tokenize.js">tokenize.js</label>
 Take a source text and break it into an array of token objects.</p>
-<p><input id="parse.js" type="checkbox" checked />
+<p>
+    <input id="parse.js" type="checkbox" checked />
     <label for="parse.js">parse.js</label>
 Take an array of token objects and weave it into a parse tree.</p>
+<p>
+    <input id="parse.js2" type="checkbox" checked />
+    <label for="parse.js2">scope.js</label>
+Determine the scopes in the parse tree..</p>
+<p>
+    <input id="parse.js3" type="checkbox" checked />
+    <label for="parse.js3">slot.js</label>
+Determine the slot numbers in the scopes..</p>
 <p><input id="mcode.js" type="checkbox" />
     <label for="mcode.js">mcode.js</label>
 Take a parse tree and produce mistymachine code.</p>
 <p><input id="gen.js" type="checkbox" />
     <label for="gen.js">gen.js</label>
 Take mistymachine code and generate x64 code.</p>
+<p>
+    <input id="gen.js2" type="checkbox" />
+    <label for="gen.js2">Minl</label>
+The Minimal Implementation Language for the Misty system.</p>
 <p><input id="intrinsic" type="checkbox" />
     <label for="intrinsic">intrinsic</label>
 Runtime for x64 Misty programs.</p>
@@ -56,7 +69,7 @@ Reclamation of memory.</p>
 <p><input id="tokenize.mst" type="checkbox" checked />
     <label for="tokenize.mst">tokenize.mst</label>
 Take a source text and break it into an array of token objects.</p>
-<p><input id="parse.mst" type="checkbox" checked />
+<p><input id="parse.mst" type="checkbox"  />
     <label for="parse.mst">parse.mst</label>
 Take an array of token objects and weave it into a parse tree.</p>
 <p><input id="fold.mst" type="checkbox" />
@@ -73,7 +86,7 @@ Optimize mistymachine code by shortening paths and removing unreachables.</p>
 Take mistymachine code and generate x64, Arm64, and RISC-V64 code.</p>
 <p><input id="intrinsic_phase2" type="checkbox" />
     <label for="intrinsic_phase2">intrinsic</label>
-Runtime for Arm64 and RISC-V64 Misty programs.</p>
+Runtime for x64, Arm64 and RISC-V64 Misty programs.</p>
 <p><input id="process" type="checkbox" />
     <label for="process">process</label>
 Multicore and process memory management.</p>

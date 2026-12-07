@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Minl</title>
+<link rel="stylesheet" type="text/css" href="https://mistysystem.com/misty.css">
+<link rel="icon" type="image/png" href="https://mistysystem.com/favicon.png">
+</head>
+<body>
+<a href="https://mistysystem.com/"><img src="https://mistysystem.com/minl.gif" alt="minl" width="137" height="79"></a>
+<h1><a href="https://mistysystem.com">Minimal Implementation Language: Minl</a></h1>
+<blockquote><p>In another thirty years people will laugh at anyone who tries to invent a language without closures,
+just as they'll laugh now at anyone who tries to invent a language without recursion.</p>
+<p>Mark Jason Dominus (2005)</p></blockquote>
+<p>The <a href="https://mistysystem.com">Misty</a> runtime  will be implemented in <b>Minl</b>.
+Minl is a minimal systems programming language.
+It is a low level systems language for implementing operating system kernels, memory managers, virtual machines, and drivers.
+It is a slightly lower level language than <a href="https://en.wikipedia.org/wiki/BCPL">BCPL</a>.
+Its functions do not support recursion, reducing the cost of function invocation.
+It is not intended to be used as an application language or for writing compilers.</p>
+<p>There is only one type in the language: a 64-bit word.
+It can be used to represent numbers, bit fields, characters, and pointers to words.
+Pointers point to 64-bit values, not bytes.</p>
+<p>Words are not signed.
+Instead, there are signed and unsigned operators.
+The signed operators have a <code>$</code> prefix as in <code>$&lt;</code><small>signed less than</small> and <code>$&gt;&gt;</code><small>right shift with sign extension</small>.</p>
+<p>Note that while Minl is closely related to the Misty language, it has very different conventions for representing logical values and pointers.</p>
+<p>Minl does not multiply or divide.</p>
+<p>A comment starts with <code>#</code> and goes to the end of the line.</p>
+<p>All memory allocation is static.
+The locations of all variables and parameters are known at compile time.
+The language does not provide any dynamic memory allocation services because the language is intended to be used to implement such services.</p>
+<p>The <code>[ ]</code><small>brackets</small> dereferencing operator uses the left side as
+pointer, and the right side as a word offset from the pointer.
+As an expression, it retrieves a word from memory.
+As the left side of an expression statement, it replaces a word in memory.
+Do not use <code>+</code><small>add</small> to do pointer arithmetic.
+Instead use <code>@<var>pointer</var>[<var>offset</var>]</code>.
+It is not possible to obtain pointers to variables or functions.</p>
+<p>The language does not have exceptions because it does not have a stack to unwind.</p>
+<p>The language does not use reserved words.</p>
+<h2>Programs</h2>
+<p>A program is represented as a source file. The identifying <var>name</var> on the first line and last line must match.</p>
+<pre>minl program <var>name</var>
+    ·
+    ·
+    ·
+end <var>name</var></pre>
+<p>Between those lines are the divisions that contain the specification of the program's variables and functions.</p>
+<p>A program can be broken into manageable pieces, or inclusions.</p>
+<pre>minl inclusions <var>name</var>
+    ·
+    ·
+    ·
+end <var>name</var></pre>
+<h2>Divisions</h2>
+<p>A program is composed of several divisions: <code> include constant  external private public</code>.
+The divisions can be placed in any order, but constants, variables, and functions must be declared before they can be referred to.
+A division can appear any number of times, including zero.</p>
+<h4><code>include</code></h4>
+<p>The <code>include</code> division contains a list of one or more text literals that
+identify inclusions.
+The whole file (excepting the first <code>minl</code> <code>inclusion</code> line and the last <code>end</code> line) are inserted here and processed as if it was part of the original file.
+After the inclusion is processed, the <code>include</code> division resumes.</p>
+<pre>include
+    "standard.minl"
+    &quot;special.minl&quot;</pre>
+<h4><code>constant</code></h4>
+<p>The <code>constant</code> division contains constants initialized by expressions.
+The expression can refer to previously declared constants, but not to variables or functions.</p>
+<pre>constant
+    null: 128
+    false: null | 512
+    true: false | 256</pre>
+<h4><code>external</code></h4>
+<p>The <code>external</code> division creates linkages to functions and variables.
+The functions may be from other languages.
+A function can be identified as foreign by specifying a language
+(such as <code>c</code>, <code>cplusplus</code>, or <code>asm</code>).
+This  determines the name munging, register preservation,
+and argument passing for the function.</p>
+<pre>external
+    avail
+    capacity
+    exit.c(exit_code)</pre>
+<h4><code>private</code></h4>
+<p>The <code>private</code> division creates functions and variables.
+All of these functions will be inlined.
+Private functions may not call public functions.</p>
+<pre>private
+
+    mode
+    status
+
+    double(number)
+    begin
+        return number &lt;&lt; 1
+    end double
+
+
+    triple(number)
+    local
+        dub: double(number)
+    begin
+        return dub + number
+    end triple
+
+
+    remove_trailing_zeros(n)
+    begin
+        do loop
+            if n and 1 &lt;&gt; 0
+                break loop
+            fi
+            n: n &gt;&gt; 1
+        od loop
+        return n
+    end remove_trailing_zeros
+
+
+    count_trailing_zeros(n)
+    local
+        count: 0
+    begin
+        if n = 0
+            return 64
+        fi
+        do
+            if n &amp; 1 &lt;&gt; 0
+                return count
+            fi
+            n: n &gt;&gt; 1
+            count: count + 1
+        od
+    end count_trailing_zeros</pre>
+<h4><code>public</code></h4>
+<p>The <code>public</code> division creates functions that can be called from the outside.
+In most languages, a program has a single entry point, but in Minl, every public function is an entry point.</p>
+<pre>public
+
+    nr_items: 0
+
+    greatest_common_divisor(a b)
+    local
+        shift
+        temp
+    begin
+        if a = 0
+            return b
+        fi
+        if b = 0
+            return a
+        fi
+        shift: count_trailing_zeros(a | b)
+        a: a &gt;&gt; shift
+        b: b &gt;&gt; shift
+        do
+            if a &lt; b
+                b: b - a
+            else
+                temp: a
+                a: b
+                b: temp - a
+            fi
+            if b = 0
+                break
+            fi
+            b: remove_trailing_zeros(b)
+        od
+        return a &lt;&lt; shift
+    end greatest_common_divisor
+</pre>
+
+<h2>Functions</h2>
+<p>Functions are declared in <code>private</code> and <code>public</code> divisions.
+Functions are very light weight.
+There is no call stack.
+Functions are not reentrant.
+Recursion is not allowed.
+Functions may not be nested.
+A function can take at most 4 arguments.
+Variadic varargs are not supported.
+The number of arguments must exactly match the number of parameters. Functions are not values.
+The only thing you can do with a function is call it.
+Functions may not be passed or stored or returned.</p>
+<p>The optional <code>local</code> division within a function declares variables in a function
+that are initialized every time the function is called and forgotten when it returns.
+Local variables are not visible to any other function.</p>
+<p> The <code>begin</code> division within a function constains the statements that are executed when the function is called.</p>
+<pre><var>name</var>(<var>parameters</var>)
+local
+    <var>temporary</var> 
+    <var>variables</var>
+begin
+    <var>statements</var>
+end <var>name</var></pre>
+
+<h2>Intrinsic Functions</h2>
+<p>The intrinsic functions are built into the language. 
+They do not need to be included or externaled. 
+There are no reserved words in Minl, so if you do not need these functions, you may reuse their names.</p>
+<h4>abs(<var>a</var>)</h4>
+<p>Absolute value.</p>
+<pre>abs(0)    # 0
+abs(-1)   # 1
+abs(1)    # 1</pre>
+<h4>bit(<var>number count</var>)</h4>
+<p>Select a bit. <var>number</var> is a word.
+<var>count</var> is the index of a bit in that word, between 0 and 63.
+It returns either 0 or 1.
+It is equivalent to</p>
+<pre>
+number &gt;&gt; count &amp; 1</pre>
+<h4><var></var>neg(<var>a</var>)</h4>
+<p>Negation. Negate a word. 
+On two's complement machines it is equivalent to<code> (not a) + 1</code>.
+<pre>neg(0)    # 0
+neg(-1)   # 1
+neg(1)    # -1</pre>
+<h4>not(<var>a</var>)</h4>
+<p>Bitwise not. Flip every bit in a word.</p>
+<pre>not(0)    # -1
+not(-1)   # 0
+not(1)    # -2</pre>
+<h4>truth(<var>a)</var></h4>
+<p>Truth. If a word is <code>0</code>, return <code>0</code>.
+Otherwise return<code> not(0)</code>.</p>
+<pre>truth(0)    # 0
+truth(-1)   # -1
+truth(1)    # -1</pre>
+<h2>Statements</h2>
+<h4>Expression Statement</h4>
+<p>The expression statement can do three things.</p>
+<p>First, it can change the value of a variable or local variable or parameter.</p>
+<pre><var>name</var>: <var>expression</var></pre>
+<p>Second, it can change a word in memory indicated by a pointer and an offset.</p>
+<pre><var>name</var>[<var>expression</var>]: <var>expression</var></pre>
+<p>Third, it can call a function, ignoring its return value.</p>
+<pre><var>name</var>(<var>arguments</var>)</pre>
+
+<h4>break </h4>
+<p>The break statements stops the execution of the current loop and gives control to the statement immediately after the loop.</p>
+
+<h4>do </h4>
+<p>The <code>do</code> statement creates a loop.
+Executing the <code>od</code> causes control to go back to the <code>do</code>, starting the loop over.
+To escape from a loop, use the <code>break</code> statement.</p>
+<p>To break out of nested loops, give the outer loop a name.
+That allows <code>break</code> to break out of the outer loop. Labels are in the same name space as functions and variables.</p>
+<pre>do outer
+    do
+        ···
+        break outer
+        ···
+    od
+od outer</pre>
+
+<h4>if </h4>
+<p>The <code>if</code> statement is used for branching.
+If the <var>condition</var> is true, <var>statements</var> are executed.
+There can be an optional <code>else</code> clause.
+If the condition is false, the alternate <var>statements</var> are executed instead.
+The <var>condition</var> treats <code>0</code> as false, and all other values as true.
+The relational operators return <code>-1</code> for true.</p>
+<pre>if <var>condition</var>
+    <var>statements</var>
+else
+    <var>statements</var>
+fi</pre>
+<p>The <code>else</code> clause can also contain 1 or more <code>else</code> <code>if</code> clauses.
+If the compiler recognizes certain patterns in the conditions, it can generate jump tables.</p>
+<pre>if <var>condition</var>
+    <var>statements</var>
+else if <var>condition</var>
+    <var>statements</var>
+else if <var>condition</var>
+    <var>statements</var>
+else if <var>condition</var>
+    <var>statements</var>
+else
+    <var>statements</var>
+fi</pre>
+
+<h4>return </h4>
+<p>The <code>return</code> statement stops the execution of the current function and returns control to its caller.
+The <code>return</code> statement can also deliver a return value to the caller.
+The default return value is <code>0</code>.</p>
+<pre>return <var>expression</var></pre>
+
+<h2>Operators</h2>
+<h4>@<var>pointer</var>[<var>offset</var>]</h4>
+<p>Pointer arithmetic. It produces the <var>offset</var> added to the <var>pointer</var>.</p>
+<h4><var>pointer</var>[<var>offset</var>]</h4>
+<p>Dereference.</p>
+<h4><var>a</var> &amp; <var>b</var></h4>
+<p>Bitwise and.</p>
+<h4><var>a</var> &lt;&lt; <var>count</var></h4>
+<p>Left shift. Return a word shifted left by the count with 0 filling the vacated bits.</p>
+<h4><var>a</var> | <var>b</var></h4>
+<p>Bitwise or.</p>
+<h4><var>a</var> &gt;&gt; <var>count</var></h4>
+<p>Right shift. Return a word shifted right by the count with 0 filling the vacated bits.</p>
+<h4><var>a</var> $&gt;&gt; <var>count</var></h4>
+<p>Right shift with sign extension.
+Return a word shifted left by the count with the sign bit filling the vacated bits.</p>
+<h4><var>a</var> $&lt;&lt; <var>count</var></h4>
+<p>Bitwise rotate. Return a word shifted left by the count
+The vacated bits are filled by the spilled sign bits.
+It is equivalent to</p>
+<pre>(a &lt;&lt; count) | (a &gt;&gt; (64 - count))</pre>
+<h4><var>a</var> ^ <var>b</var></h4>
+<p>Bitwise exclusive or.</p>
+<h2>Grammar</h2>
+<p class="rule">
+misty
+    <code>"minl"</code> space type space name linebreak divisions "end" space name</p>
+<p class="rule">
+type
+    <code>"program"</code>
+    <code>"inclusion"</code></p>
+<p class="rule">
+divisions
+    division
+    division linebreak divisions</p>
+<p class="rule">
+division
+    <code>"include"</code> indent include outdent
+    <code>"constant"</code> indent constant outdent
+    <code>"external"</code> indent external outdent
+    <code>"private"</code> indent private outdent
+    <code>"public"</code> indent public outdent</p>
+<p class="rule">
+include
+    text
+    text linebreak include</p>
+<p class="rule">
+constant
+    assign
+    assign linebreak constant</p>
+<p class="rule">
+external
+    external_signature
+    external_signature linebreak external</p>
+<p class="rule">
+private
+    name
+    name linebreak private
+    assign
+    assign linebreak private
+    function
+    function linebreak private</p>
+<p class="rule">
+public
+    assign
+    assign linebreak private
+    function
+    function linebreak public</p>
+<p class="rule">
+assign
+    name <code>':'</code> space expression</p>
+<p class="rule">
+external_signature
+    name language <code>'('</code> parameters <code>')'</code></p>
+<p class="rule">
+language
+    <code>""</code>
+    <code>'.'</code> name</p>
+<p class="rule">
+function
+    signature linebreak local begin indent statements outdent "end" space name</p>
+<p class="rule">
+signature
+    name <code>'('</code> parameters <code>')'</code></p>
+<p class="rule">
+parameters
+    <code>""</code>
+    name more_parameters</p>
+<p class="rule">
+more_parameters
+    <code>""</code>
+    space more_parameters</p>
+<p class="rule">
+local
+    <code>""</code>
+    "local" indent locals outdent</p>
+<p class="rule">
+locals
+    name_or_assign
+    name_or_assign linebreak locals</p>
+<p class="rule">
+name_or_assign
+    name
+    assign</p>
+<p class="rule">
+begin
+    "begin" indent statements outdent</p>
+<p class="rule">
+statements
+    statement
+    statement linebreak statements</p>
+<p class="rule">
+statement
+    expression_statement
+    break_statement
+    do_statement
+    if_statement
+    return_statement</p>
+<p class="rule">
+expression_statement
+    name <code>':'</code> space expression
+    name dereference <code>':'</code> space expression
+    name invocation</p>
+<p class="rule">
+break_statement
+    <code>"break"</code> label</p>
+<p class="rule">
+label
+    <code>""</code>
+    space name</p>
+<p class="rule">
+do_statement
+    <code>"do"</code> label indent statements outdent <code>"od"</code> label</p>
+<p class="rule">
+if_statement
+    <code>"if"</code> expression indent statements outdent optional_else <code>"fi"</code></p>
+<p class="rule">
+optional_else
+    <code>""</code>
+    else</p>
+<p class="rule">
+else
+    <code>"else"</code> space <code>"if"</code> expression statements else
+    <code>"else"</code> indent statements outdent</p>
+<p class="rule">
+return_statement
+    <code>"return"</code>
+    <code>"return"</code> space expression</p>
+<p class="rule">
+expression
+    paren_expression suffix
+    number suffix
+    name suffix
+    <code>'@'</code> expression dereference
+</p>
+<p class="rule">
+expressions
+    <code>""</code>
+    expression
+    expression space expressions
+</p>
+<p class="rule">
+open_expression
+    paren_expression open_suffix
+    number open_suffix
+    name open_suffix
+</p>
+<p class="rule">
+open_expressions
+    <code>""</code>
+    expression
+    expression linebreak expressions
+</p>
+<p class="rule">
+paren_expression
+    <code>'('</code> paren_filler <code>')'</code></p>
+<p class="rule">
+paren_filler
+    expression
+    indent open_expression optional_ternary outdent</p>
+
+<p class="rule">
+optional_ternary
+    <code>""</code>
+    ternary
+</p>
+<p class="rule">
+ternary
+    linebreak <code>&quot;then&quot;</code> space expression linebreak <code>&quot;else&quot;</code> space expression</p>
+<p class="rule">
+infix_op
+    <code>'+'</code> <small>addition</small>
+    <code>'-'</code> <small>subtraction</small>
+    <code>"/\"</code> <small>short circuit logical and</small>
+    <code>"\/"</code> <small>short circuit logical or</small>
+    <code>'='</code> <small>equal</small>
+    <code>"&lt;&gt;"</code> <small>not equal</small>
+    <code>'$&lt;'</code> <small>signed less than</small>
+    <code>"$&lt;="</code> <small>signed less than or equal</small>
+    <code>'$&gt;'</code> <small>signed greater than</small>
+    <code>"$&gt;="</code> <small>signed greater than or equal</small>
+    <code>"&lt;"</code> <small>unsigned less than</small>
+    <code>"&lt;="</code> <small>unsigned less than or equal</small>
+    <code>"&gt;"</code> <small>unsigned greater than</small>
+    <code>"&gt;="</code> <small>unsigned greater than or equal</small>
+    <code>"&amp;"</code> <small>bitwise and</small>
+    <code>"|"</code> <small>bitwise or</small>
+    <code>"^"</code> <small>bitwise exclusive or</small>
+    <code>"&lt;&lt;"</code> <small>shift left</small>
+    <code>"&gt;&gt;"</code> <small>shift right</small>
+    <code>"$&gt;&gt;"</code> <small>shift right with sign extension</small>
+    <code>"$&lt;&lt;"</code> <small>rotate left</small></p>
+<p class="rule">
+invocation
+    <code>'('</code> arguments <code>')'</code></p>
+
+<p class="rule">
+arguments
+    <code>""</code>
+    expression closed_arguments
+    indent open_expression arguments_or_ternary outdent</p>
+
+<p class="rule">
+closed_arguments
+    <code>""</code>
+    space expression closed_arguments</p>
+
+<p class="rule">
+arguments_or_ternary
+    ternary
+    open_arguments</p>
+
+<p class="rule">
+open_arguments
+    <code>""</code>
+    open_expression open_arguments</p>
+<p class="rule">
+dereference
+    <code>'['</code> dereference_filler <code>']'</code></p>
+
+<p class="rule">
+dereference_filler
+    <code>""</code>
+    expression
+    indent open_expression outdent</p>
+
+<p class="rule">
+suffix
+    <code>&quot;&quot;</code>
+    invocation suffix
+    dereference suffix
+    space infix_operator space expression</p>
+<p class="rule">
+open_suffix
+    <code>&quot;&quot;</code>
+    invocation open_suffix
+    dereference open_suffix
+    space infix_operator separation open_expression</p>
+<p class="rule">
+separation
+    space
+    linebreak</p>
+
+<h2 id="precedence">Operator Precedence</h2>
+<table>
+<caption>Operator Precedence</caption>
+<tbody>
+<tr>
+<td style="background-color: thistle;">tightest</td>
+<td align="center"><code>( )&nbsp; &nbsp;[ ]</code></td>
+</tr>
+<tr>
+    <td rowspan="5" style="background: linear-gradient(thistle, white);">&nbsp;</td>
+    <td align="center"><code>@</code></td>
+</tr>
+<tr>
+    <td align="center"><code>&amp; | ^ &lt;&lt; &gt;&gt;  $&lt;&lt; $&gt;&gt; </code></td>
+</tr>
+<tr>
+    <td align="center"><code>+&nbsp; &nbsp;-</code></td>
+</tr>
+<tr>
+  <td align="center"><code>=&nbsp; &nbsp;&lt;&gt;&nbsp; &nbsp;&lt;&nbsp;
+      &nbsp;&gt;&nbsp; &nbsp;&lt;=&nbsp; &nbsp;&gt;= &nbsp;$&lt;&nbsp;
+      &nbsp;$&gt;&nbsp; &nbsp;$&lt;=&nbsp; &nbsp;$&gt;=</code>
+      </td>
+</tr>
+<tr>
+  <td align="center"><code>\/&nbsp; &nbsp;/\</code></td>
+</tr>
+<tr>
+  <td>loosest</td>
+  <td align="center"><code> then else</code></td>
+</tr>
+</tbody>
+</table>
+<p>Infix operators of the same precedence level group left to right.
+Higher-precedence operators bind tighter than lower-precedence ones.
+The suffix operators have the highest precedence (tightest).
+The ternary operator has the lowest (loosest) precedence.
+Grouping can be made explicit with parens.</p>
+<h6>Examples:</h6>
+<pre>7 + 5 &amp; 1                # 8
+10 - 5 + 2               # 7
+false /\ true \/ true    # true
+</pre>
+</body>
+</html>
