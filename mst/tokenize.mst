@@ -280,15 +280,12 @@ misty module tokenize() {
 
     def dollar() {
         const peekage: peek()
+        if peekage = "<" \/ peekage = ">"
+            jump cish()
+        }
         if peekage = "*" \/ peekage = "/"
             call advance()
-        else if peekage = "<"
-            call repeatable("<")
-            call repeatable("=")
-        else if peekage = ">"
-            call repeatable(">")
-            call repeatable("=")
-        }
+        fi
         jump seal()
     }
 
