@@ -189,15 +189,15 @@ Local variables are not visible to any other function.</p>
 <p> The <code>begin</code> division within a function constains the statements that are executed when the function is called.</p>
 <pre><var>name</var>(<var>parameters</var>)
 local
-    <var>temporary</var> 
+    <var>temporary</var>
     <var>variables</var>
 begin
     <var>statements</var>
 end <var>name</var></pre>
 
 <h2>Intrinsic Functions</h2>
-<p>The intrinsic functions are built into the language. 
-They do not need to be included or externaled. 
+<p>The intrinsic functions are built into the language.
+They do not need to be included or externaled.
 There are no reserved words in Minl, so if you do not need these functions, you may reuse their names.</p>
 <h4>abs(<var>a</var>)</h4>
 <p>Absolute value.</p>
@@ -212,7 +212,7 @@ It is equivalent to</p>
 <pre>
 number &gt;&gt; count &amp; 1</pre>
 <h4><var></var>neg(<var>a</var>)</h4>
-<p>Negation. Negate a word. 
+<p>Negation. Negate a word.
 On two's complement machines it is equivalent to<code> (not a) + 1</code>.
 <pre>neg(0)    # 0
 neg(-1)   # 1
