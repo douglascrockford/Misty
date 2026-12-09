@@ -187,9 +187,8 @@ open_arguments
 <p><var>function_value</var><code>(</code><var>arguments</var><code>)</code></p>
 </blockquote>
 <p>If the value is not a function, it halts.</p>
-<p>If a function is invoked with too few input values, the missing input values are <code>null</code>.
-If a function is invoked with excess input values, the actor <a href="programs.html#halt">halts</a>.</p>
-<p>A function invocation can pass at most 4 input values. If you need more, consider passing a single record literal instead.</p>
+<p>If a function is invoked with too few arguments, the missing arguments are <code>null</code>.
+If a function is invoked with excess arguments, the actor <a href="programs.html#halt">halts</a>.</p>
 <p>If a function is used only for its side effects, use the <code><a href="statements.html#call">call</a></code><a href="statements.html#call"> statement</a>.</p>
 
 <h2 id="infix">Infix Operators</h2>
