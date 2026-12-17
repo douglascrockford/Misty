@@ -60,7 +60,7 @@ A division can appear any number of times, including zero.</p>
 <h4><code>include</code></h4>
 <p>The <code>include</code> division contains a list of one or more text literals that
 identify inclusions.
-The whole file (excepting the first <code>minl</code> <code>inclusion</code> line and the last <code>end</code> line) are inserted here and processed as if it was part of the original file.
+The whole file (excepting the first <code>minl</code> <code>inclusion</code> line and the last <code>end</code> line) is inserted here and processed as if it was part of the original file.
 After the inclusion is processed, the <code>include</code> division resumes.</p>
 <pre>include
     "standard.minl"
@@ -186,7 +186,7 @@ Functions may not be passed or stored or returned.</p>
 <p>The optional <code>local</code> division within a function declares variables in a function
 that are initialized every time the function is called and forgotten when it returns.
 Local variables are not visible to any other function.</p>
-<p> The <code>begin</code> division within a function constains the statements that are executed when the function is called.</p>
+<p> The <code>begin</code> division within a function contains the statements that are executed when the function is called.</p>
 <pre><var>name</var>(<var>parameters</var>)
 local
     <var>temporary</var>
@@ -239,7 +239,7 @@ truth(1)    # -1</pre>
 <pre><var>name</var>(<var>arguments</var>)</pre>
 
 <h4>break </h4>
-<p>The break statements stops the execution of the current loop and gives control to the statement immediately after the loop.</p>
+<p>The break statement stops the execution of the current loop and gives control to the statement immediately after the loop.</p>
 
 <h4>do </h4>
 <p>The <code>do</code> statement creates a loop.
@@ -302,7 +302,7 @@ The default return value is <code>0</code>.</p>
 <p>Right shift. Return a word shifted right by the count with 0 filling the vacated bits.</p>
 <h4><var>a</var> $&gt;&gt; <var>count</var></h4>
 <p>Right shift with sign extension.
-Return a word shifted left by the count with the sign bit filling the vacated bits.</p>
+Return a word shifted right by the count with the sign bit filling the vacated bits.</p>
 <h4><var>a</var> $&lt;&lt; <var>count</var></h4>
 <p>Bitwise rotate. Return a word shifted left by the count
 The vacated bits are filled by the spilled sign bits.
