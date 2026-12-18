@@ -23,7 +23,7 @@ It can be used to represent numbers, bit fields, characters, and pointers to wor
 Pointers point to 64-bit values, not bytes.</p>
 <p>Words are not signed.
 Instead, there are signed and unsigned operators.
-The signed operators have a <code>$</code> prefix as in <code>$&lt;</code><small>signed less than</small> and <code>$&gt;&gt;</code><small>right shift with sign extension</small>.</p>
+The signed comparison operators have a <code>$</code> prefix as in <code>$&lt;</code><small><small>signed less than</small></small>.</p>
 <p>Note that while Minl is closely related to the Misty language, it has very different conventions for representing logical values and pointers.</p>
 <p>Minl does not multiply or divide.</p>
 <p>A comment starts with <code>#</code> and goes to the end of the line.</p>
@@ -47,16 +47,17 @@ It is not possible to obtain pointers to variables or functions.</p>
     ·
 end <var>name</var></pre>
 <p>Between those lines are the divisions that contain the specification of the program's variables and functions.</p>
-<p>A program can be broken into manageable pieces, or inclusions.</p>
-<pre>minl inclusions <var>name</var>
+<p>A program can be broken into manageable pieces, or <i>inclusions</i>. These are inserted into a program with the <code>include</code> division.</p>
+<pre>minl inclusion <var>name</var>
     ·
     ·
     ·
 end <var>name</var></pre>
 <h2>Divisions</h2>
-<p>A program is composed of several divisions: <code> include constant  external private public</code>.
-The divisions can be placed in any order, but constants, variables, and functions must be declared before they can be referred to.
-A division can appear any number of times, including zero.</p>
+<p>A program is composed of several divisions: </p>
+<pre>include constant  external private public</pre>
+<p>The divisions can be placed in any order, but constants, variables, and functions must be declared before they can be referred to.
+    A division can appear any number of times, including zero.</p>
 <h4><code>include</code></h4>
 <p>The <code>include</code> division contains a list of one or more text literals that
 identify inclusions.
@@ -67,11 +68,11 @@ After the inclusion is processed, the <code>include</code> division resumes.</p>
     &quot;special.minl&quot;</pre>
 <h4><code>constant</code></h4>
 <p>The <code>constant</code> division contains constants initialized by expressions.
-The expression can refer to previously declared constants, but not to variables or functions.</p>
+The expression can refer to previously declared constants and intrinsics, but not to variables or functions.</p>
 <pre>constant
     null: 128
-    false: null | 512
-    true: false | 256</pre>
+    false: or(null  512)
+    true: or(false  256)</pre>
 <h4><code>external</code></h4>
 <p>The <code>external</code> division creates linkages to functions and variables.
 The functions may be from other languages.
@@ -89,12 +90,12 @@ All of these functions will be inlined.
 Private functions may not call public functions.</p>
 <pre>private
 
-    mode
-    status
+    mode: 0
+    status: 0
 
     double(number)
     begin
-        return number &lt;&lt; 1
+        return left(number 1)
     end double
 
 
@@ -109,10 +110,10 @@ Private functions may not call public functions.</p>
     remove_trailing_zeros(n)
     begin
         do loop
-            if n and 1 &lt;&gt; 0
+            if and(n 1) &lt;&gt; 0
                 break loop
             fi
-            n: n &gt;&gt; 1
+            n: right(n 1)
         od loop
         return n
     end remove_trailing_zeros
@@ -126,10 +127,10 @@ Private functions may not call public functions.</p>
             return 64
         fi
         do
-            if n &amp; 1 &lt;&gt; 0
+            if and(n 1) &lt;&gt; 0
                 return count
             fi
-            n: n &gt;&gt; 1
+            n: right(n 1)
             count: count + 1
         od
     end count_trailing_zeros</pre>
@@ -151,9 +152,9 @@ In most languages, a program has a single entry point, but in Minl, every public
         if b = 0
             return a
         fi
-        shift: count_trailing_zeros(a | b)
-        a: a &gt;&gt; shift
-        b: b &gt;&gt; shift
+        shift: count_trailing_zeros(or(a b))
+        a: right(a shift)
+        b: right(b shift)
         do
             if a &lt; b
                 b: b - a
@@ -167,7 +168,7 @@ In most languages, a program has a single entry point, but in Minl, every public
             fi
             b: remove_trailing_zeros(b)
         od
-        return a &lt;&lt; shift
+        return left(a shift)
     end greatest_common_divisor
 </pre>
 
@@ -198,19 +199,24 @@ end <var>name</var></pre>
 <h2>Intrinsic Functions</h2>
 <p>The intrinsic functions are built into the language.
 They do not need to be included or externaled.
-There are no reserved words in Minl, so if you do not need these functions, you may reuse their names.</p>
+There are no reserved words in Minl, so if you do not need these functions, you may reuse their names. It is likely that this set will grow to expose more cpu capabilities.</p>
 <h4>abs(<var>a</var>)</h4>
 <p>Absolute value.</p>
 <pre>abs(0)    # 0
 abs(-1)   # 1
-abs(1)    # 1</pre>
+abs(1)    # 1
+</pre>
+<h4>and(<var>a</var> <var>b</var>)</h4>
+<p>Bitwise and.</p>
 <h4>bit(<var>number count</var>)</h4>
 <p>Select a bit. <var>number</var> is a word.
 <var>count</var> is the index of a bit in that word, between 0 and 63.
 It returns either 0 or 1.
 It is equivalent to</p>
 <pre>
-number &gt;&gt; count &amp; 1</pre>
+and(right(number count) 1)</pre>
+<h4>left(<var>a</var> <var>count</var>)</h4>
+<p>Left shift.</p>
 <h4><var></var>neg(<var>a</var>)</h4>
 <p>Negation. Negate a word.
 On two's complement machines it is equivalent to<code> (not a) + 1</code>.
@@ -222,12 +228,24 @@ neg(1)    # -1</pre>
 <pre>not(0)    # -1
 not(-1)   # 0
 not(1)    # -2</pre>
+<h4>or(<var>a</var> <var>b</var>)</h4>
+<p>Bitwise or.</p>
+<h4>right(<var>a</var> <var>count</var>)</h4>
+<p>Right shift.</p>
+<h4>right_sisgned(<var>a</var> <var>count</var>)</h4>
+<p>Right shift with sign extension.</p>
+<h4>rotate(<var>a</var> <var>count</var>)</h4>
+<p>Rotate left.</p>
 <h4>truth(<var>a)</var></h4>
 <p>Truth. If a word is <code>0</code>, return <code>0</code>.
 Otherwise return<code> not(0)</code>.</p>
 <pre>truth(0)    # 0
 truth(-1)   # -1
 truth(1)    # -1</pre>
+<h4>xor(<var>a</var> <var>b</var>)</h4>
+</h4>
+<p>Bitwise exclusive or.</p>
+
 <h2>Statements</h2>
 <h4>Expression Statement</h4>
 <p>The expression statement can do three things.</p>
@@ -292,24 +310,7 @@ The default return value is <code>0</code>.</p>
 <p>Pointer arithmetic. It produces the <var>offset</var> added to the <var>pointer</var>.</p>
 <h4><var>pointer</var>[<var>offset</var>]</h4>
 <p>Dereference.</p>
-<h4><var>a</var> &amp; <var>b</var></h4>
-<p>Bitwise and.</p>
-<h4><var>a</var> &lt;&lt; <var>count</var></h4>
-<p>Left shift. Return a word shifted left by the count with 0 filling the vacated bits.</p>
-<h4><var>a</var> | <var>b</var></h4>
-<p>Bitwise or.</p>
-<h4><var>a</var> &gt;&gt; <var>count</var></h4>
-<p>Right shift. Return a word shifted right by the count with 0 filling the vacated bits.</p>
-<h4><var>a</var> $&gt;&gt; <var>count</var></h4>
-<p>Right shift with sign extension.
-Return a word shifted right by the count with the sign bit filling the vacated bits.</p>
-<h4><var>a</var> $&lt;&lt; <var>count</var></h4>
-<p>Bitwise rotate. Return a word shifted left by the count
-The vacated bits are filled by the spilled sign bits.
-It is equivalent to</p>
-<pre>(a &lt;&lt; count) | (a &gt;&gt; (64 - count))</pre>
-<h4><var>a</var> ^ <var>b</var></h4>
-<p>Bitwise exclusive or.</p>
+<h4>&nbsp;</h4>
 <h2>Grammar</h2>
 <p class="rule">
 misty
@@ -437,11 +438,19 @@ return_statement
     <code>"return"</code> space expression</p>
 <p class="rule">
 expression
-    paren_expression suffix
-    number suffix
-    name suffix
-    <code>'@'</code> expression dereference
+    paren_expression infix
+    number infix
+    name suffix infix
+    <code>'@'</code> expression dereference infix
 </p>
+<p class="rule">
+suffix
+    dereference
+    invocation</p>
+<p class="rule">
+optional_suffix
+    <code>""</code>
+    suffix</p>
 <p class="rule">
 expressions
     <code>""</code>
@@ -450,9 +459,9 @@ expressions
 </p>
 <p class="rule">
 open_expression
-    paren_expression open_suffix
-    number open_suffix
-    name open_suffix
+    paren_expression open_infix
+    number open_infix
+    name open_infix
 </p>
 <p class="rule">
 open_expressions
@@ -466,7 +475,7 @@ paren_expression
 <p class="rule">
 paren_filler
     expression
-    indent open_expression optional_ternary outdent</p>
+indent open_expression optional_infixry outdent</p>
 
 <p class="rule">
 optional_ternary
@@ -492,13 +501,6 @@ infix_op
     <code>"&lt;="</code> <small>unsigned less than or equal</small>
     <code>"&gt;"</code> <small>unsigned greater than</small>
     <code>"&gt;="</code> <small>unsigned greater than or equal</small>
-    <code>"&amp;"</code> <small>bitwise and</small>
-    <code>"|"</code> <small>bitwise or</small>
-    <code>"^"</code> <small>bitwise exclusive or</small>
-    <code>"&lt;&lt;"</code> <small>shift left</small>
-    <code>"&gt;&gt;"</code> <small>shift right</small>
-    <code>"$&gt;&gt;"</code> <small>shift right with sign extension</small>
-    <code>"$&lt;&lt;"</code> <small>rotate left</small></p>
 <p class="rule">
 invocation
     <code>'('</code> arguments <code>')'</code></p>
@@ -525,26 +527,16 @@ open_arguments
     open_expression open_arguments</p>
 <p class="rule">
 dereference
-    <code>'['</code> dereference_filler <code>']'</code></p>
+    <code>'['</code> expression <code>']'</code></p>
 
 <p class="rule">
-dereference_filler
-    <code>""</code>
-    expression
-    indent open_expression outdent</p>
-
-<p class="rule">
-suffix
+infix
     <code>&quot;&quot;</code>
-    invocation suffix
-    dereference suffix
-    space infix_operator space expression</p>
+space infix_operator space expression</p>
 <p class="rule">
-open_suffix
+open_infix
     <code>&quot;&quot;</code>
-    invocation open_suffix
-    dereference open_suffix
-    space infix_operator separation open_expression</p>
+space infix_operator separation open_expression</p>
 <p class="rule">
 separation
     space
@@ -559,11 +551,8 @@ separation
 <td align="center"><code>( )&nbsp; &nbsp;[ ]</code></td>
 </tr>
 <tr>
-    <td rowspan="5" style="background: linear-gradient(thistle, white);">&nbsp;</td>
+    <td rowspan="4" style="background: linear-gradient(thistle, white);">&nbsp;</td>
     <td align="center"><code>@</code></td>
-</tr>
-<tr>
-    <td align="center"><code>&amp; | ^ &lt;&lt; &gt;&gt;  $&lt;&lt; $&gt;&gt; </code></td>
 </tr>
 <tr>
     <td align="center"><code>+&nbsp; &nbsp;-</code></td>
@@ -589,8 +578,8 @@ The suffix operators have the highest precedence (tightest).
 The ternary operator has the lowest (loosest) precedence.
 Grouping can be made explicit with parens.</p>
 <h6>Examples:</h6>
-<pre>7 + 5 &amp; 1                # 8
-10 - 5 + 2               # 7
+<pre>7 - 5 + 1                # 3
+1 &lt; 2 \/ 1 &lt; 0           # true 
 false /\ true \/ true    # true
 </pre>
 </body>
