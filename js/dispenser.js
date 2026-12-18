@@ -1,5 +1,5 @@
 // dispenser.js
-// 2026-09-05
+// 2026-12-16
 
 // The token dispenser takes an array of tokens and returns a set of functions
 // that can access the tokens.
@@ -25,7 +25,7 @@
 // It skips over comments and excess whitespace to make look ahead more
 // meaningful.
 
-export default Object.freeze(function dispenser(tokens, error) {
+export default Object.freeze(function dispenser(tokens, error, filename = "") {
 
 // A window the size of 3 tokens is drawn across the tokens array.
 
@@ -81,6 +81,9 @@ export default Object.freeze(function dispenser(tokens, error) {
         }
         b_token = c_token;
         c_token = tokens[token_nr];
+        if (filename) {
+            c_token.filename = filename;
+        }
         token_nr = token_nr + 1;
 
 // If the token came with an error from the tokenizer, report it now.
