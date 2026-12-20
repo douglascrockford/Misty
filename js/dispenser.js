@@ -50,7 +50,8 @@ export default Object.freeze(function dispenser(tokens, error, filename = "") {
                 return redact();
             }
             if (c_token.kind === "newline" && (
-                b_token.kind === "newline" || b_token.kind === "space"
+                b_token.kind === "newline" ||
+                b_token.kind === "space"
             )) {
                 b_token = c_token;
                 c_token = tokens[token_nr];
@@ -63,8 +64,8 @@ export default Object.freeze(function dispenser(tokens, error, filename = "") {
 
     function advance(value) {
 
-// If a 'value' was supplied, assure that the current token matches the
-// 'value'.
+// If a 'value' was supplied,
+// assure that the current token matches the 'value'.
 
         if (value !== undefined && a_token.kind !== value && (
             a_token.text !== value || a_token.kind === "text"
