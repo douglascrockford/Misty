@@ -23,9 +23,8 @@ It can be used to represent numbers, bit fields, characters, and pointers to wor
 Pointers point to 64-bit values, not bytes.</p>
 <p>Words are not signed.
 Instead, there are signed and unsigned operators.
-The signed comparison operators have a <code>$</code> prefix as in <code>$&lt;</code><small><small>signed less than</small></small>.</p>
+The signed  operators have a <code>$</code> prefix as in <code>$&lt;</code><small><small>signed less than</small></small> and <code>$*</code><small>signed multiply</small>.</p>
 <p>Note that while Minl is closely related to the Misty language, it has very different conventions for representing logical values and pointers.</p>
-<p>Minl does not multiply or divide.</p>
 <p>A comment starts with <code>#</code> and goes to the end of the line.</p>
 <p>All memory allocation is static.
 The locations of all variables and parameters are known at compile time.
@@ -243,28 +242,31 @@ Otherwise return<code> not(0)</code>.</p>
 truth(-1)   # -1
 truth(1)    # -1</pre>
 <h4>xor(<var>a</var> <var>b</var>)</h4>
-</h4>
 <p>Bitwise exclusive or.</p>
 
 <h2>Statements</h2>
 <h4>Expression Statement</h4>
-<p>The expression statement can do three things.</p>
+<p>The expression statement can do four things.</p>
 <p>First, it can change the value of a variable or local variable or parameter.</p>
 <pre><var>name</var>: <var>expression</var></pre>
 <p>Second, it can change a word in memory indicated by a pointer and an offset.</p>
 <pre><var>name</var>[<var>expression</var>]: <var>expression</var></pre>
 <p>Third, it can call a function, ignoring its return value.</p>
 <pre><var>name</var>(<var>arguments</var>)</pre>
-
+<p>Fourth, it can assign the 128-bit product of a multiplication to two variables.
+The first receives the high 64 bits, and the second receives the low 64 bits.
+The multiplication operator can be  <code>*</code> or <code>$*</code>.</p>
+<pre><var>name</var>&amp;<var>name</var>: <var>expression</var> * <var>expression</var></pre>
 <h4>break </h4>
 <p>The break statement stops the execution of the current loop and gives control to the statement immediately after the loop.</p>
 
-<h4>do </h4>
+<h4>do</h4>
 <p>The <code>do</code> statement creates a loop.
 Executing the <code>od</code> causes control to go back to the <code>do</code>, starting the loop over.
 To escape from a loop, use the <code>break</code> statement.</p>
 <p>To break out of nested loops, give the outer loop a name.
-That allows <code>break</code> to break out of the outer loop. Labels are in the same name space as functions and variables.</p>
+That allows <code>break</code> to break out of the outer loop.
+Labels are in the same name space as functions and variables.</p>
 <pre>do outer
     do
         ···
@@ -306,11 +308,33 @@ The default return value is <code>0</code>.</p>
 <pre>return <var>expression</var></pre>
 
 <h2>Operators</h2>
-<h4>@<var>pointer</var>[<var>offset</var>]</h4>
-<p>Pointer arithmetic. It produces the <var>offset</var> added to the <var>pointer</var>.</p>
-<h4><var>pointer</var>[<var>offset</var>]</h4>
-<p>Dereference.</p>
-<h4>&nbsp;</h4>
+<h4>@<var>name</var>[<var>offset</var>]</h4>
+<p>Pointer arithmetic. It produces the <var>offset</var> added to the value of the <var>name</var>. On machines with byte addressing, the <var>offset</var> is multiplied by <code>8</code>.</p>
+<h4><var>name</var>[<var>offset</var>]</h4>
+<p>Dereference. Obtain word at the address determined by the value of the <var>name</var> and the <var>offset</var> expressioon.</p>
+<h4><var>name</var>&amp;<var>name</var> / <var>expression</var></h4>
+<p>The <code>&amp;</code><small>ampersand</small> suffix combines the values of two variables into a 128-bit dividend that be divided with <code>/</code> or <code>$/</code>. If the divisor <var>expression</var> is not large enough to produce a quotient that fits in a single word, then the result is undefined; on some processors, the machine might halt.</p>
+<h4>+</h4>
+<p>Addition.</p>
+<h4>-</h4>
+<p>Subtraction.</p>
+<h4>*</h4>
+<p>Unsigned multiplication.</p>
+<h4>$*</h4>
+<p>Signed multiplication.</p>
+<h4>/</h4>
+<p>Unsigned division. Division by zero is not defined; on some processors, the machine might halt.</p>
+<h4>$/</h4>
+<p>Signed division. Division by zero is not defined; on some processors, the machine might halt.</p>
+<h4>= &nbsp; &lt;&gt;</h4>
+<p>Equality.</p>
+<h4>&lt; &nbsp; &lt;= &nbsp; &gt; &nbsp; &gt;=</h4>
+<p>Unsigned inequality.</p>
+<h4>$&lt; &nbsp; $&lt;= &nbsp; $&gt; &nbsp; $&gt;=</h4>
+<p>Signed inequality.</p>
+<h4>/\<small>and</small> &nbsp; \/<small>or</small></h4>
+<p>Short circuiting logic.</p>
+
 <h2>Grammar</h2>
 <p class="rule">
 misty
@@ -410,7 +434,13 @@ statement
 expression_statement
     name <code>':'</code> space expression
     name dereference <code>':'</code> space expression
-    name invocation</p>
+    name invocation
+    name <code>'&amp;'</code> name <code>':'</code> expression times expression</p>
+<p class="rule">
+times
+    <code>'*'</code>
+    <code>"$*"</code>
+</p>
 <p class="rule">
 break_statement
     <code>"break"</code> label</p>
@@ -441,8 +471,13 @@ expression
     paren_expression infix
     number infix
     name suffix infix
+    name<code>"&"</code>name space divided_by expression infix
     <code>'@'</code> expression dereference infix
 </p>
+<p class="rule">
+divided_by
+    <code>'/'</code>
+    <code>"$/"</code>
 <p class="rule">
 suffix
     dereference
@@ -487,20 +522,21 @@ ternary
     linebreak <code>&quot;then&quot;</code> space expression linebreak <code>&quot;else&quot;</code> space expression</p>
 <p class="rule">
 infix_op
-    <code>'+'</code> <small>addition</small>
-    <code>'-'</code> <small>subtraction</small>
-    <code>"/\"</code> <small>short circuit logical and</small>
-    <code>"\/"</code> <small>short circuit logical or</small>
-    <code>'='</code> <small>equal</small>
-    <code>"&lt;&gt;"</code> <small>not equal</small>
-    <code>'$&lt;'</code> <small>signed less than</small>
-    <code>"$&lt;="</code> <small>signed less than or equal</small>
-    <code>'$&gt;'</code> <small>signed greater than</small>
-    <code>"$&gt;="</code> <small>signed greater than or equal</small>
-    <code>"&lt;"</code> <small>unsigned less than</small>
-    <code>"&lt;="</code> <small>unsigned less than or equal</small>
-    <code>"&gt;"</code> <small>unsigned greater than</small>
-    <code>"&gt;="</code> <small>unsigned greater than or equal</small>
+    times
+    divided_by
+    <code>'+'</code>
+    <code>'-'</code>
+    <code>"&lt;&gt;"</code>
+    <code>'$&lt;'</code>
+    <code>"$&lt;="</code>
+    <code>'$&gt;'</code>
+    <code>"$&gt;="</code>
+    <code>"&lt;"</code>
+    <code>"&lt;="</code>
+    <code>"&gt;"</code>
+    <code>"&gt;="</code>
+    <code>"/\"</code>
+    <code>"\/"</code>
 <p class="rule">
 invocation
     <code>'('</code> arguments <code>')'</code></p>
@@ -551,8 +587,11 @@ separation
 <td align="center"><code>( )&nbsp; &nbsp;[ ]</code></td>
 </tr>
 <tr>
-    <td rowspan="4" style="background: linear-gradient(thistle, white);">&nbsp;</td>
+    <td rowspan="5" style="background: linear-gradient(thistle, white);">&nbsp;</td>
     <td align="center"><code>@</code></td>
+</tr>
+<tr>
+    <td align="center"><code>*&nbsp; &nbsp;$*&nbsp; &nbsp;/&nbsp; &nbsp;$/</code></td>
 </tr>
 <tr>
     <td align="center"><code>+&nbsp; &nbsp;-</code></td>
@@ -579,7 +618,7 @@ The ternary operator has the lowest (loosest) precedence.
 Grouping can be made explicit with parens.</p>
 <h6>Examples:</h6>
 <pre>7 - 5 + 1                # 3
-1 &lt; 2 \/ 1 &lt; 0           # true 
+1 &lt; 2 \/ 1 &lt; 0           # true
 false /\ true \/ true    # true
 </pre>
 </body>
