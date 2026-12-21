@@ -368,8 +368,8 @@ A word containing three characters
     background-color: inherit;
     border: 0;
     font-weight: lighter;
-    padding-left: 3pt;
-    padding-right: 3pt;
+    padding-left: 0;
+    padding-right: 0;
     text-align: center;
 ">63</th>
     <td style="
@@ -378,7 +378,6 @@ A word containing three characters
     font-weight: lighter;
     padding-left: 3pt;
     padding-right: 3pt;
-	position: relative;
     text-align: justify;
     text-align-last: justify;
 ">62 42</th>
@@ -402,13 +401,14 @@ A word containing three characters
 ">20 0</th></tr>
   <tr>
     <td width=1%><code>0</code></td>
-    <td width=33% align="right"><em>first codepoint</em></td>
-    <td width=33% align="right"><em>second codepoint</em></td>
-    <td width=33% align="right"><em>third codepoint</em></td>
+    <td width=33% align="center"><em>first codepoint</em></td>
+    <td width=33% align="center"><em>second codepoint</em></td>
+    <td width=33% align="center"><em>third codepoint</em></td>
   </tr></tbody>
 </table>
 <p>A text object contains a sequence of UTF-21 characters, packed three per word. The most significant bit is always <code>0</code>. The next 21 bits are the first codepoint. The least significant 21 bits are the third codepoint. Unused characters are always <code>0</code>.</p>
-<p>The number of words used by a text is <code>(<var>capacity</var> + 1) // 3 + 3</code>.</p>
+<p>The number of words used by a text is <code>(<var>capacity</var> + 2) // 3 + 2</code>.</p>
+<p>Text with a length of <code>0</code> is represented as a special constant.</p>
 <h3>Function</h3>
 <ol start=0>
     <li>Header (type <code>5</code>)</li>
