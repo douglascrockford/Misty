@@ -1,5 +1,5 @@
 // dispenser.js
-// 2026-12-16
+// 2026-12-23
 
 // The token dispenser takes an array of tokens and returns a set of functions
 // that can access the tokens.
@@ -82,7 +82,7 @@ export default Object.freeze(function dispenser(tokens, error, filename = "") {
         }
         b_token = c_token;
         c_token = tokens[token_nr];
-        if (filename) {
+        if (filename && c_token !== undefined) {
             c_token.filename = filename;
         }
         token_nr = token_nr + 1;
