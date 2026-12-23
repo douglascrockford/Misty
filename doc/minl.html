@@ -23,7 +23,7 @@ It can be used to represent numbers, bit fields, characters, and pointers to wor
 Pointers point to 64-bit values, not bytes.</p>
 <p>Words are not signed.
 Instead, there are signed and unsigned operators.
-The signed  operators have a <code>$</code> prefix as in <code>$&lt;</code><small><small>signed less than</small></small> and <code>$*</code><small>signed multiply</small>.</p>
+The signed operators have a <code>$</code> prefix as in <code>$&lt;</code><small>signed less than</small> and <code>$*</code><small>signed multiply</small>.</p>
 <p>Note that while Minl is closely related to the Misty language, it has very different conventions for representing logical values and pointers.</p>
 <p>A comment starts with <code>#</code> and goes to the end of the line.</p>
 <p>All memory allocation is static.
@@ -231,7 +231,7 @@ not(1)    # -2</pre>
 <p>Bitwise or.</p>
 <h4>right(<var>a</var> <var>count</var>)</h4>
 <p>Right shift.</p>
-<h4>right_sisgned(<var>a</var> <var>count</var>)</h4>
+<h4>right_signed(<var>a</var> <var>count</var>)</h4>
 <p>Right shift with sign extension.</p>
 <h4>rotate(<var>a</var> <var>count</var>)</h4>
 <p>Rotate left.</p>
@@ -311,9 +311,9 @@ The default return value is <code>0</code>.</p>
 <h4>@<var>name</var>[<var>offset</var>]</h4>
 <p>Pointer arithmetic. It produces the <var>offset</var> added to the value of the <var>name</var>. On machines with byte addressing, the <var>offset</var> is multiplied by <code>8</code>.</p>
 <h4><var>name</var>[<var>offset</var>]</h4>
-<p>Dereference. Obtain word at the address determined by the value of the <var>name</var> and the <var>offset</var> expressioon.</p>
+<p>Dereference. Obtain the word at the address determined by the value of the <var>name</var> and the <var>offset</var> expression.</p>
 <h4><var>name</var>&amp;<var>name</var> / <var>expression</var></h4>
-<p>The <code>&amp;</code><small>ampersand</small> suffix combines the values of two variables into a 128-bit dividend that be divided with <code>/</code> or <code>$/</code>. If the divisor <var>expression</var> is not large enough to produce a quotient that fits in a single word, then the result is undefined; on some processors, the machine might halt.</p>
+<p>The <code>&amp;</code><small>ampersand</small> suffix combines the values of two variables into a 128-bit dividend that can be divided with <code>/</code> or <code>$/</code>. If the divisor <var>expression</var> is not large enough to produce a quotient that fits in a single word, then the result is undefined; on some processors, the machine might halt.</p>
 <h4>+</h4>
 <p>Addition.</p>
 <h4>-</h4>
