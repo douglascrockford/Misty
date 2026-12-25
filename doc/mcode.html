@@ -18,24 +18,66 @@
     font-style: normal;
     font-weight: bold;
 }
+td.bits {
+    border: 2pt solid black;
+    text-align: center;
+}
+
+th.bits {
+    background-color: inherit;
+    border: 0;
+    font-weight: lighter;
+    padding-left: 3pt;
+    padding-right: 3pt;
+    text-align-last: justify;
+}
+th.lilbit {
+    background-color: inherit;
+    border: 0;
+    font-weight: lighter;
+    padding-left: 0;
+    padding-right: 0;
+    text-align: center;
+    text-wrap-mode: nowrap;
+}
 </style>
 </head>
 <body>
 <a href="https://mistysystem.com/"><img src="https://mistysystem.com/misty.gif" alt="Misty" width="204" height="79"></a>
 <h1><a href="https://mistysystem.com/">Misty Programming Language:</a>Misty Machine Code</h1>
 <h2>Misty Machine</h2>
-<p>The Misty Machine is an abstract executor of Misty executables. It is used to define an intermediate representation that can be interpreted or fed to backend code generators for real machines. </p>
+<p>The Misty Machine is an abstract executor of Misty executables. It is used to define an intermediate representation that can be interpreted or fed to backend code generators for real machines.</p>
 <p>When functions are called, an activation object is created containing slots that hold the arguments, variables, and temporary values of the invocation.</p>
 <h2>Memory</h2>
 <p>Each actor is given two blocks of memory. One is immutable, the other is mutable.</p>
-<p>The immutable memory is where code objects are kept, as well as values that are stone and known at build time, such as numbers and texts. </p>
+<p>The immutable memory is where code objects are kept, as well as values that are stone and known at build time, such as numbers and texts.</p>
 <p>The mutable memory is where the dynamic state of the actor is kept, including activation frames and data.</p>
+<h2>DEC64</h2>
+<p>The number type is <a href="https://dec64.com">DEC64</a>, a decimal floating-point format.</p>
+<table><tbody>
+  <tr><th class=bits>63 8</th><th class=bits>7 0</th></tr>
+  <tr>
+    <td class=bits width=70%><em>coefficient</em></td>
+    <td class=bits width=10%><em>exponent</em></td>
+  </tr></tbody>
+</table>
+<p>When the exponent is 128, it is not a number. The upper 56 bits can be used as an object pointer. The first 5 addresses are reserved for constants:</p>
+<ol start="0">
+    <li><code>null</code></li>
+    <li>relic (used in record deletion)</li>
+    <li><code>false</code></li>
+    <li><code>true</code></li>
+    <li>empty text</li>
+</ol>
 <h2>Misty Assembly Language</h2>
-<p>The format of Misty machine code, or <dfn>MCODE</dfn>, is <a href="json.html">JSON</a>. </p>
+<p>The format of Misty machine code, or <dfn>MCODE</dfn>, is <a href="json.html">JSON</a>.</p>
 <p>The <code>instructions</code> field contains an array containing labels and instructions.</p>
-<p>Instructions describe a unit of work or flow. An instruction is encoded as an array containing up to four elements. The first element is the opcode represented as a text. The remaining zero thru three elements are operands. The names and meanings of the operands depend on the opcode. </p>
+<p>Instructions describe a unit of work or flow. An instruction is encoded as an array containing up to four elements. The first element is the opcode represented as a text.
+The remaining zero thru three elements are operands.
+The names and meanings of the operands depend on the opcode.</p>
 <p>Labels are the targets of branch instructions. Labels are encoded as simple text literals. Labels may be included  for informing debuggers.</p>
-<p>Slots are elements in an <a href="#frame">activation frame</a>. They are designated by a small positive integer. Slots are the general registers of the misty machine. Slots hold the arguments, variables, and temporaries of a function invocation. The first three slots, <code>0</code>, 1, and 2, are hardcoded with the values 0, <code>1</code>, and <code>null</code>.</p>
+<p>Slots are elements in an <a href="#frame">activation frame</a>. They are designated by a small positive integer. Slots are the general registers of the misty machine. Slots hold the arguments, variables, and temporaries of a function invocation.
+The first three slots, <code>0</code>, 1, and 2, are hardcoded with the values 0, <code>1</code>, and <code>null</code>.</p>
 <p>Intrinsics are represented by a token record.</p>
 <pre>{
     &quot;name&quot;: "<var>program_name</var>",
@@ -197,62 +239,24 @@
 <h4>"record", dest, nr_elements</h4>
 <h4>&quot;stone&quot;, dest, slot</h4>
 <h2 id="objects">Objects</h2>
-<p>An object is a data structure that sits at some address in the actor's memory. </p>
+<p>An object is a data structure that sits at some address in the actor's memory.</p>
 <table class=center><tbody>
     <caption>
        Object Header
     </caption>
   <tr>
-  <th style="
-    background-color: inherit;
-    border: 0;
-    font-weight: lighter;
-    padding-left: 3pt;
-    padding-right: 3pt;
-    text-align: justify;
-    text-align-last: justify;
-">63 8</th>
-  <th style="
-    background-color: inherit;
-    border: 0;
-    font-weight: lighter;
-    padding-left: 3pt;
-    padding-right: 3pt;
-    text-align: center;
-">7</th>
-  <th style="
-    background-color: inherit;
-    border: 0;
-    font-weight: lighter;
-    padding-left: 0;
-    padding-right: 0;
-    text-align: center;
-    white-space: nowrap;
-">6 5</th>
-  <th style="
-    background-color: inherit;
-    border: 0;
-    font-weight: lighter;
-    padding-left: 3pt;
-    padding-right: 3pt;
-    text-align: center;
-">4</th>
-  <th style="
-    background-color: inherit;
-    border: 0;
-    font-weight: lighter;
-    padding-left: 3pt;
-    padding-right: 3pt;
-    text-align: justify;
-    text-align-last: justify;
-">3 0</th>
-</tr>
+    <th class=bits>63 8</th>
+    <th class=lilbit>7</th>
+    <th class=lilbit>6 5</th>
+    <th class=lilbit>4</th>
+    <th class=bits>3 0</th>
+  </tr>
   <tr>
-    <td width=56% align="center">capacity</td>
-    <td width=1% align="center" style="padding: 0;">r</td>
-    <td width=2% align="center" style="padding: 0;"><code>00</code></td>
-    <td width=1% align="center" style="padding: 0;">s</td>
-    <td width=4% align="center" style="padding: 0;">type</td>
+    <td class=bits width=56% align="center">capacity</td>
+    <td class=bits width=1% align="center" style="padding: 0;">r</td>
+    <td class=bits width=2% align="center" style="padding: 0;"><code>00</code></td>
+    <td class=bits width=1% align="center" style="padding: 0;">s</td>
+    <td class=bits width=4% align="center" style="padding: 0;">type</td>
   </tr></tbody>
 </table>
 <table>
@@ -309,9 +313,9 @@
 <li>a 56 bit capacity</li>
     <p>The units of the capacity depend on the type.</p>
     <li>a 1 bit memory reclamation flag: r</li>
-    <p>This is used by the memory reclaimer to note that this object has already been assigned an address in newspace. </p>
+    <p>This is used by the memory reclaimer to note that this object has already been assigned an address in newspace.</p>
     <li>a 1 bit stone flag: s</li>
-    <p>The stone bit indicates that the object is immutable. </p>
+    <p>The stone bit indicates that the object is immutable.</p>
     <li>a 4 bit type</li>
     <p>Every object has an object type. The types function, pattern, actor address, frame, code, and forward always have the s bit set.</p>
 <p>The text type also has the s bit set, but there is an internal pretext type that does not.</p></ul>
@@ -326,7 +330,7 @@
 <p>The elements follow, from [0] to [<var>capacity</var> - 1]</p>
 <p>The number of words used by an array is <code><var>capacity</var> + 2</code>.</p>
 <h3>Record</h3>
-<p>A record is an array of fields represented as key/value pairs. Fields are located by hashes of texts, using open addressing with linear probing and lazy deletion. The load factor is less than 0.5. </p>
+<p>A record is an array of fields represented as key/value pairs. Fields are located by hashes of texts, using open addressing with linear probing and lazy deletion. The load factor is less than 0.5.</p>
 <ol start=0>
     <li>Header (type <code>2</code>)</li>
     <li>Length</li>
@@ -349,56 +353,34 @@
 <p>The bits follow, from <code>[0]</code> to <code>[<var>capacity</var> - 1]</code>, with the <code>[0]</code> bit in the most significant position of word 2, and <code>[63]</code> in the least significant position of word 2. The last word is zero filled, if necessary.</p>
 <p>The number of words used by a blob is <code>(<var>capacity</var> + 63) // 64 + 2</code>.</p>
 <h3>Text</h3>
-<p>Text objects have two forms: mutable pretext, and immutable text, depending on the s flag. </p>
-<p>Pretext is not a feature of the Misty language. It is a low level feature to support optimization of text operations.
+<p>Text objects have two forms: mutable pretext, and immutable text, depending on the s flag.</p>
+<p>Pretext is not a feature of the Misty language.
+It is a low level feature to support optimization of concatenation.
 </p>
 <ol start=0>
     <li>Header (type <code>4</code>)</li>
     <li>Length (pretext) <i>or</i> Hash (text)</li>
     <li>Character[0] and Character[1] and Character[2]</li>
 </ol>
-<p>The <var>capacity</var> of a pretext is the number of characters it can hold. If more characters are needed, then the forward mechanism is used. During  stoning and memory reclamation, the capacity is set to the length.</p>
+<p>The <var>capacity</var> of a pretext is the number of characters it can hold.
+If more characters are needed, then the forward mechanism is used.
+During  stoning and memory reclamation, the capacity is set to the length.</p>
 <p>The capacity of a text is its length, the number of characters it contains.</p>
-<p>The length of a pretext is the number of characters it contains. This will not be greater than the capacity.</p>
-<p>The hash of a text is used in organizing records. If the hash is zero, then the hash has not been computed yet. All texts in the immutable memory have hashes. Texts made by concat will not be given hashes until needed. The hash function is <code><a href="https://www.crockford.com/fash.html">fash</a></code>.</p>
+<p>The length of a pretext is the number of characters it contains.
+This will not be greater than the capacity.</p>
+<p>The hash of a text is used in organizing records.
+If the hash is zero, then the hash has not been computed yet.
+All texts in the immutable memory have hashes.
+Texts made by concat will not be given hashes until needed.
+The hash function is <code><a href="https://www.crockford.com/fash.html">fash</a></code>.</p>
 <table cellspacing=1 cellpadding="0" width=100%><caption>
 A word containing three characters
 </caption><tbody>
-  <tr><th style="
-    background-color: inherit;
-    border: 0;
-    font-weight: lighter;
-    padding-left: 0;
-    padding-right: 0;
-    text-align: center;
-">63</th>
-    <th style="
-    background-color: inherit;
-    border: 0;
-    font-weight: lighter;
-    padding-left: 3pt;
-    padding-right: 3pt;
-    text-align: justify;
-    text-align-last: justify;
-">62 42</th>
-    <th style="
-    background-color: inherit;
-    border: 0;
-    font-weight: lighter;
-    padding-left: 3pt;
-    padding-right: 3pt;
-    text-align: justify;
-    text-align-last: justify;
-">41 21</th>
- <th style="
-    background-color: inherit;
-    border: 0;
-    font-weight: lighter;
-    padding-left: 3pt;
-    padding-right: 3pt;
-    text-align: justify;
-    text-align-last: justify;
-">20 0</th></tr>
+  <tr>
+    <th class=lilbit>63</th>
+    <th class=bits>62 42</th>
+    <th class=bits>41 21</th>
+    <th class=bits>20 0</th></tr>
   <tr>
     <td width=1%><code>0</code></td>
     <td width=33% align="center"><em>first codepoint</em></td>
@@ -406,7 +388,11 @@ A word containing three characters
     <td width=33% align="center"><em>third codepoint</em></td>
   </tr></tbody>
 </table>
-<p>A text object contains a sequence of UTF-21 characters, packed three per word. The most significant bit is always <code>0</code>. The next 21 bits are the first codepoint. The least significant 21 bits are the third codepoint. Unused characters are always <code>0</code>.</p>
+<p>A text object contains a sequence of UTF-21 characters, packed three per word.
+The most significant bit is always <code>0</code>.
+The next 21 bits are the first codepoint.
+The least significant 21 bits are the third codepoint.
+Unused characters are always <code>0</code>.</p>
 <p>The number of words used by a text is <code>(<var>capacity</var> + 2) // 3 + 2</code>.</p>
 <p>Text with a length of <code>0</code> is represented as a special constant.</p>
 <h3>Function</h3>
@@ -430,12 +416,12 @@ A word containing three characters
 <p>The capacity is the number of slots, including the arguments, variables, temporaries, and the four words of overhead. A frame, unlike the other types, is never stone.</p>
 <p>The caller is the address of the frame that is invoking the function.</p>
 <p>The continue address is the address of the instruction in the code that should be executed upon return.</p>
-<p>The function slot is the address of the function object being called. It is used if the function is to call itself recursively. </p>
+<p>The function slot is the address of the function object being called. It is used if the function is to call itself recursively.</p>
 <p>Next come the  arguments, if any.</p>
 <p>Then the variables that are closed over by inner functions.</p>
 <p>Then the variables that are not closed over, followed by the temporaries.</p>
 <p>When a function returns, the caller is set to zero. This is a signal to the memory reclaimer that the frame can be reduced.</p>
-<p>A program is not allowed to see or modify the values in  slots 0, 1, and 2. A program is allowed to see, but not modify slot 3. </p>
+<p>A program is not allowed to see or modify the values in  slots 0, 1, and 2. A program is allowed to see, but not modify slot 3.</p>
 <h3 id="code">Code</h3>
 <ol start=0>
     <li>Header (type <code>13</code>)</li>
